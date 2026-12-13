@@ -71,13 +71,12 @@ npm run dev                        # servidor local de Cloudflare
 1. Workers & Pages → Create → **Import a repository** → `Grovibe/Grovibe-Web`.
 2. Build command: `npm ci && npm run build` · Deploy command: `npx wrangler deploy`.
 3. Activar **builds de ramas que no son de producción** (vista previa por PR).
-4. Settings → Domains & Routes → añadir el dominio de Grovibe.
+4. Settings → Domains & Routes → añadir `grovibe.io` (y `www.grovibe.io` con redirección a `grovibe.io`).
 5. Analítica: crear el sitio en Web Analytics y guardar el token como variable de build `CF_ANALYTICS_TOKEN` (solo en el trigger de producción).
-6. Poner el dominio definitivo en `site.config.json` (`url`).
+6. El dominio (`https://grovibe.io`) está en `site.config.json` (`url`); si cambia, se cambia solo ahí.
 
 ## Pendiente
 
-- Dominio definitivo en `site.config.json`.
 - Textos entre corchetes: email, teléfono, ciudad, LinkedIn de empresa, plazo de respuesta, nombres de producto.
 - Páginas de **Aviso legal** y **Privacidad** (obligatorias por LSSI y RGPD), y enlazarlas.
 - Envío del formulario de contacto: hoy apunta a `/api/contacto`, que aún no existe. Se implementará como Worker.

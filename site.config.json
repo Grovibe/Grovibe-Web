@@ -1,5 +1,5 @@
 {
-  "url": "https://www.grovibe.example",
+  "url": "https://grovibe.io",
   "productionBranch": "main",
   "palette": ["#F4F0E6", "#0F3D2E", "#FF5B2E", "#8B7CF6", "#F2B544", "#1E9E6A", "#FFFFFF", "#E2DCCD", "#E6E0D0"],
   "fonts": ["Onest", "Inter", "Fraunces"]
