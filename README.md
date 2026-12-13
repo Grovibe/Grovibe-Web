@@ -17,63 +17,74 @@ src/                 ← la web (lo que se edita)
 build.mjs            ← genera dist/ para producción o vista previa
 site.config.json     ← dominio, paleta y tipografías permitidas
 smoke.mjs            ← QA de producción
-smoke-staging.mjs    ← QA de vista previa
+smoke-entornos.mjs   ← QA de dev, test y staging
+smoke-live.mjs       ← QA en vivo tras publicar
 a11y.mjs             ← accesibilidad (axe) en escritorio y móvil
 wrangler.jsonc       ← configuración de Cloudflare
 .github/workflows/qa.yml
 ```
 
-## Cómo trabajamos
+## Entornos y flujo de trabajo (estándar Grovibe)
 
-1. Cada cambio sale de una tarea del equipo **GRO** en Linear.
-2. Rama con la clave de la tarea: `gro-NN-descripcion-corta` (por ejemplo `gro-9-estructura-base-web`).
-3. Pull request a `main`. El QA se ejecuta solo.
-4. Cloudflare publica la rama en una URL de vista previa (con `noindex` y sin analítica).
-5. **Testing manual** en esa vista previa y **aprobación de Alba o Alfredo** (quien no abrió la PR).
-6. Merge a `main` → Cloudflare publica en producción.
+Todos los productos digitales de Grovibe siguen el mismo esquema: **4 entornos, 4 ramas permanentes** y promoción siempre en el mismo orden.
 
-`main` está protegida: no se puede subir directamente, hace falta 1 aprobación y la aprobación caduca si llegan commits nuevos.
+| Entorno | Rama | URL | Acceso | Qué se hace |
+|---|---|---|---|---|
+| **dev** | `dev` | https://dev.grovibe.io | Solo Alba y Alfredo | Integrar las tareas terminadas |
+| **test** | `test` | https://test.grovibe.io | Solo Alba y Alfredo | QA automático completo, también en vivo |
+| **staging** | `staging` | https://staging.grovibe.io | Solo Alba y Alfredo | Reflejo exacto de producción: testing manual y aprobación |
+| **production** | `main` | https://grovibe.io | Público | La web real |
 
-## Entornos
+```
+gro-NN-tarea ──PR──▶ dev ──PR──▶ test ──PR──▶ staging ──PR + aprobación──▶ main ──aprobación de deploy──▶ grovibe.io
+```
 
-| | Producción | Vista previa |
-|---|---|---|
-| Rama | `main` | cualquier otra |
-| URL | dominio de Grovibe | URL de vista previa de Cloudflare |
-| Indexación | sí (sitemap + robots abierto) | no (`X-Robots-Tag: noindex`, robots cerrado) |
-| Analítica | sí, si existe `CF_ANALYTICS_TOKEN` | nunca |
+1. Cada cambio sale de una tarea del equipo **GRO** en Linear, en una rama `gro-NN-descripcion-corta`.
+2. Pull request a `dev`. Al integrarse se publica en dev.
+3. Pull request `dev → test`. Al integrarse se publica en test y se pasa el QA en vivo.
+4. Pull request `test → staging`. Al integrarse se publica en staging (idéntico a producción, sin indexar ni analítica) y se pasa el QA en vivo.
+5. **Testing manual en staging** y pull request `staging → main`, que necesita la **aprobación de Alba o Alfredo** (quien no la abrió).
+6. Al integrarse en `main`, el deploy a producción **espera una aprobación manual** en GitHub (entorno `production`). Tras publicar, el QA en vivo comprueba la web pública.
 
-`build.mjs` decide el entorno con la rama (`WORKERS_CI_BRANCH` en Cloudflare). Para forzarlo en local: `SITE_ENV=production` o `SITE_ENV=preview`.
+El check **Flujo de ramas** impide saltarse pasos (por ejemplo, una PR de una tarea directamente a `main`). Ninguna rama permanente admite push directo, force push ni borrado.
+
+Dev, test y staging están cerrados con **Cloudflare Access**: solo entran `alfredo.duarte.grovibe@gmail.com` y `alba.garcia.grovibe@gmail.com`, con un código que llega a ese email. No existen URLs `*.workers.dev` ni de versión: la única puerta pública es `grovibe.io`.
 
 ## QA
 
-En cada pull request y en cada cambio a `main`:
-
-- **Producción** (`smoke.mjs`): las 4 páginas y la 404 existen; un solo `<h1>` por página; colores solo de la paleta y tipografías del manual; sin emojis; imágenes con texto alternativo; enlaces internos sin romper; título, descripción y canonical; sitemap y robots; cabeceras de seguridad; analítica una sola vez.
+**En cada pull request** (`qa.yml`, checks obligatorios):
+- **Flujo de ramas**: la promoción respeta dev → test → staging → main.
+- **Producción** (`smoke.mjs`): las 4 páginas y la 404; un solo `<h1>`; paleta y tipografías del manual; sin emojis; imágenes con alt; enlaces internos; título, descripción y canonical; sitemap y robots; cabeceras de seguridad; analítica una sola vez.
 - **HTML válido** (`html-validate`).
-- **Vista previa** (`smoke-staging.mjs`): `noindex`, robots cerrado y sin analítica aunque haya token.
-- **Accesibilidad** (`a11y.mjs`): WCAG 2.1 AA con axe en escritorio y móvil, y sin desbordes horizontales.
+- **Entornos** (`smoke-entornos.mjs`): cada rama construye su entorno; dev, test y staging con `noindex`, robots cerrado y sin analítica; staging idéntico a producción en contenido.
+- **Accesibilidad** (`a11y.mjs`): WCAG 2.1 AA con axe en escritorio y móvil, sin desbordes horizontales.
 
-El smoke de producción también lista como **PENDIENTE** los huecos de contenido entre corchetes (`[hola@dominio]`, `[Aviso legal]`…). No hacen fallar el QA, pero hay que rellenarlos antes de abrir la web al público.
+**En cada publicación** (`deploy.yml`): se repite el QA y, tras publicar, `smoke-live.mjs` comprueba el entorno real: producción pública y sin `noindex`; dev, test y staging **inaccesibles sin credenciales** y, con el token de servicio de Access, sirviendo las páginas con `noindex` y sin analítica.
+
+El smoke de producción lista como **PENDIENTE** los huecos de contenido entre corchetes. No hacen fallar el QA, pero hay que rellenarlos antes de abrir la web al público.
 
 ## En local
 
 ```bash
 npm ci
-npm run build                      # dist/ (vista previa si no estás en main)
+npm run build                      # dist/ del entorno de tu rama (o SITE_ENV=dev|test|staging|production)
 npm run qa                         # todo el QA
 CHROME_PATH=/ruta/a/chrome npm run a11y   # si no tienes el Chromium de Playwright
 npm run dev                        # servidor local de Cloudflare
 ```
 
-## Cloudflare (configuración única)
+## Configuración única (Cloudflare y GitHub)
 
-1. Workers & Pages → Create → **Import a repository** → `Grovibe/Grovibe-Web`.
-2. Build command: `npm ci && npm run build` · Deploy command: `npx wrangler deploy`.
-3. Activar **builds de ramas que no son de producción** (vista previa por PR).
-4. Settings → Domains & Routes → añadir `grovibe.io` (y `www.grovibe.io` con redirección a `grovibe.io`).
-5. Analítica: crear el sitio en Web Analytics y guardar el token como variable de build `CF_ANALYTICS_TOKEN` (solo en el trigger de producción).
-6. El dominio (`https://grovibe.io`) está en `site.config.json` (`url`); si cambia, se cambia solo ahí.
+La publicación la hace GitHub Actions con Wrangler (no se conecta el repo en Cloudflare).
+
+- **GitHub → Settings → Secrets and variables → Actions**
+  - Variable `CLOUDFLARE_ACCOUNT_ID`.
+  - Secreto `CLOUDFLARE_API_TOKEN` (permisos: Workers Scripts y Workers Routes: Edit; zona `grovibe.io`: DNS y SSL: Edit).
+  - Secretos `CF_ACCESS_CLIENT_ID` y `CF_ACCESS_CLIENT_SECRET` (token de servicio de Access para el QA en vivo).
+  - Secreto `CF_ANALYTICS_TOKEN` (Web Analytics; solo se usa en producción).
+- **GitHub → Environments**: `dev`, `test`, `staging` y `production`. `production` con revisores obligatorios: Alba y Alfredo.
+- **Cloudflare Zero Trust → Access**: aplicación para `dev.grovibe.io`, `test.grovibe.io` y `staging.grovibe.io` con política de los dos emails de Grovibe (código por email) y otra de tipo *Service Auth* para el token de servicio.
+- **Cloudflare → grovibe.io**: redirección de `www.grovibe.io` a `grovibe.io`.
 
 ## Pendiente
 

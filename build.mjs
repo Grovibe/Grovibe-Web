@@ -1,7 +1,8 @@
 // Build de la web de Grovibe: copia src/ en dist/ y prepara cada entorno.
-// Producción (rama main): dominio real, sitemap, robots abierto y analítica (si hay token).
-// Vista previa (cualquier otra rama): noindex, robots cerrado y sin analítica.
-// Sin dependencias: solo Node.
+// Entornos (estándar Grovibe): dev · test · staging · production.
+//   production (rama main): sitemap, robots abierto y analítica (si hay token).
+//   dev, test y staging: noindex, robots cerrado y sin analítica. Staging es idéntico a producción en todo lo demás.
+// El entorno sale de SITE_ENV o, si no se indica, de la rama. Sin dependencias: solo Node.
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
@@ -11,8 +12,11 @@ const src = join(root, 'src');
 const dist = join(root, 'dist');
 
 const branch = process.env.WORKERS_CI_BRANCH || process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || '';
-const forced = process.env.SITE_ENV; // 'production' | 'preview' para forzarlo (tests, local)
-const production = forced ? forced === 'production' : branch === config.productionBranch;
+const ENVS = ['dev', 'test', 'staging', 'production'];
+const BRANCH_ENV = { dev: 'dev', test: 'test', staging: 'staging', [config.productionBranch]: 'production' };
+const env = process.env.SITE_ENV || BRANCH_ENV[branch] || 'dev';
+if (!ENVS.includes(env)) throw new Error(`SITE_ENV desconocido: ${env} (usa ${ENVS.join(', ')})`);
+const production = env === 'production';
 const siteUrl = (process.env.SITE_URL || config.url).replace(/\/$/, '');
 const analyticsToken = process.env.CF_ANALYTICS_TOKEN || '';
 
@@ -77,4 +81,4 @@ const headers = [
 writeFileSync(join(dist, '_headers'), headers.join('\n'));
 
 if (!existsSync(join(dist, '404.html'))) throw new Error('Falta src/404.html');
-console.log(`Build ${production ? 'PRODUCCIÓN' : 'VISTA PREVIA'} · rama "${branch || 'local'}" · ${siteUrl} · ${pages.length} páginas · analítica ${analytics ? 'activa' : 'desactivada'}`);
+console.log(`Build ${env.toUpperCase()} · rama "${branch || 'local'}" · ${siteUrl} · ${pages.length} páginas · analítica ${analytics ? 'activa' : 'desactivada'}`);
