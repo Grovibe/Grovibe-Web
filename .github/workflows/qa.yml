@@ -45,6 +45,8 @@ jobs:
         run: npx html-validate "dist/**/*.html"
       - name: Smoke de entornos (dev, test, staging)
         run: node smoke-entornos.mjs
+      - name: Email Worker hola@grovibe.io
+        run: node smoke-email.mjs
       - name: Accesibilidad (axe)
         run: |
           npx playwright install --with-deps chromium
