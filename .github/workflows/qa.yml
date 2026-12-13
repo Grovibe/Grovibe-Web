@@ -1,0 +1,51 @@
+# QA de cada pull request (entorno TEST del estándar Grovibe).
+# Dos checks obligatorios en las reglas de ramas: "Flujo de ramas" y "QA".
+name: QA
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  flujo:
+    name: Flujo de ramas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar que la promoción sigue dev → test → staging → main
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            dev)     [[ ! "$HEAD" =~ ^(dev|test|staging|main)$ ]] || { echo "::error::A dev solo llegan ramas de tarea (gro-NN-...), no $HEAD"; exit 1; } ;;
+            test)    [ "$HEAD" = dev ]     || { echo "::error::A test solo se promociona desde dev, no desde $HEAD"; exit 1; } ;;
+            staging) [ "$HEAD" = test ]    || { echo "::error::A staging solo se promociona desde test, no desde $HEAD"; exit 1; } ;;
+            main)    [ "$HEAD" = staging ] || { echo "::error::A producción (main) solo se promociona desde staging, no desde $HEAD"; exit 1; } ;;
+            *)       echo "::error::Las pull requests van a dev, test, staging o main, no a $BASE"; exit 1 ;;
+          esac
+          echo "OK: $HEAD → $BASE"
+
+  qa:
+    name: QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Smoke de producción
+        run: node smoke.mjs
+      - name: HTML válido
+        run: npx html-validate "dist/**/*.html"
+      - name: Smoke de entornos (dev, test, staging)
+        run: node smoke-entornos.mjs
+      - name: Accesibilidad (axe)
+        run: |
+          npx playwright install --with-deps chromium
+          node a11y.mjs

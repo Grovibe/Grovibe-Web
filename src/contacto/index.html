@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacto · Grovibe</title>
+<meta name="description" content="Cuéntanos tu problema. Lo revisa una persona de nuestro equipo y te respondemos.">
+<link rel="canonical" href="{{SITE_URL}}/contacto/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Grovibe">
+<meta property="og:title" content="Contacto · Grovibe">
+<meta property="og:description" content="Cuéntanos tu problema. Lo revisa una persona de nuestro equipo y te respondemos.">
+<meta property="og:url" content="{{SITE_URL}}/contacto/">
+<meta name="theme-color" content="#0F3D2E">
+<link rel="preload" href="/assets/fonts/onest-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/base.css">
+<!-- analitica -->
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div style="background: #F4F0E6; color: #0F3D2E; font-family: Inter, Calibri, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh">
+
+<!-- Cabecera -->
+<header style="max-width: 1200px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+<a href="/" style="text-decoration: none; color: #0F3D2E; font-size: 30px; line-height: 1; letter-spacing: -0.04em" aria-label="Grovibe, inicio"><span style="font-family: Onest, Arial, sans-serif; font-weight: 800">gro</span><span style="font-family: Fraunces, serif; font-style: italic; font-weight: 700; font-size: 1.04em; margin-left: -0.05em">vibe</span><span style="color: #FF5B2E; font-family: Onest, Arial, sans-serif; font-weight: 800">.</span></a>
+<nav aria-label="Principal" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center; font-weight: 500; font-size: 15px">
+<a href="/que-hacemos/" style="text-decoration: none">Qué hacemos</a>
+<a href="/quienes-somos/" style="text-decoration: none">Quiénes somos</a>
+<a href="/contacto/" aria-current="page" style="text-decoration: none; background: #0F3D2E; color: #F4F0E6; padding: 12px 20px; border-radius: 999px; min-height: 20px">Cuéntanos tu problema</a>
+</nav>
+</header>
+<main id="contenido">
+
+<!-- Contacto -->
+<section style="max-width: 1200px; margin: 0 auto; padding: 72px 32px 96px; display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start">
+<div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: center"><p style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em">CONTACTO</p><svg aria-hidden="true" viewBox="0 0 106 100" style="width: 40px; height: auto"><path d="M46 6 A44 44 0 0 0 46 94 Z" fill="#FF5B2E"/><path d="M54 9 A41 41 0 0 1 54 91 Z" fill="none" stroke="#0F3D2E" stroke-width="6.0"/></svg></div>
+<h1 style="margin: 0; font-family: Onest, Arial, sans-serif; font-weight: 800; font-size: clamp(40px, 5.5vw, 72px); line-height: 1.04; letter-spacing: -0.04em">Hablemos<span style="color: #FF5B2E">.</span></h1>
+<p style="margin: 0; font-size: 20px">Cuéntanos tu problema. Lo revisa una persona de nuestro equipo y te respondemos en [plazo de respuesta].</p>
+<ul style="margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="border-top: 1px solid #0F3D2E; padding-top: 14px"><strong>Email</strong><br>[hola@dominio]</li>
+<li style="border-top: 1px solid #0F3D2E; padding-top: 14px"><strong>Teléfono</strong><br>+34 [000 000 000]</li>
+<li style="border-top: 1px solid #0F3D2E; padding-top: 14px"><strong>Dónde estamos</strong><br>[Ciudad], España</li>
+<li style="border-top: 1px solid #0F3D2E; padding-top: 14px"><strong>LinkedIn</strong><br>[Página de empresa]</li>
+</ul>
+</div>
+<form action="/api/contacto" method="post" data-pendiente="envio" style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #E2DCCD; border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Nombre<input type="text" name="nombre" autocomplete="name" required style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6; min-height: 20px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Empresa<input type="text" name="empresa" autocomplete="organization" style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6; min-height: 20px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Email<input type="email" name="email" autocomplete="email" required style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6; min-height: 20px"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Teléfono (opcional)<input type="tel" name="telefono" autocomplete="tel" style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6; min-height: 20px"></label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">¿Qué área te preocupa más?
+<select name="area" style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6">
+<option>Finanzas y control</option><option>Ventas y clientes</option><option>Operaciones</option><option>Otra</option>
+</select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 500">Cuéntanos tu problema<textarea name="mensaje" rows="5" required placeholder="Qué pasa, cada cuánto y cuánto tiempo os lleva." style="font: inherit; padding: 14px 16px; border: 1px solid #0F3D2E; border-radius: 12px; background: #F4F0E6; resize: vertical"></textarea></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px"><input type="checkbox" name="privacidad" required style="width: 20px; height: 20px; margin: 2px 0 0"> Acepto la [política de privacidad].</label>
+<button type="submit" style="align-self: flex-start; font: inherit; font-weight: 700; background: #0F3D2E; color: #F4F0E6; border: 0; padding: 16px 28px; border-radius: 999px; cursor: pointer">Cuéntanos tu problema</button>
+</form>
+</section>
+
+</main>
+
+<!-- Pie -->
+<footer style="background: #0F3D2E; color: #F4F0E6">
+<div style="max-width: 1200px; margin: 0 auto; padding: 48px 32px; display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; font-size: 14px">
+<span style="font-size: 26px; letter-spacing: -0.04em"><span style="font-family: Onest, Arial, sans-serif; font-weight: 800">gro</span><span style="font-family: Fraunces, serif; font-style: italic; font-weight: 700; font-size: 1.04em; margin-left: -0.05em">vibe</span><span style="color: #FF5B2E; font-family: Onest, Arial, sans-serif; font-weight: 800">.</span></span>
+<nav aria-label="Pie de página" style="display: flex; flex-wrap: wrap; gap: 24px"><a href="/que-hacemos/" style="color: #F4F0E6">Qué hacemos</a><a href="/quienes-somos/" style="color: #F4F0E6">Quiénes somos</a><a href="/contacto/" style="color: #F4F0E6">Contacto</a><span>[LinkedIn]</span></nav>
+<span>[hola@dominio] · [Aviso legal] · [Privacidad]</span>
+</div>
+</footer>
+</div>
+</body>
+</html>
