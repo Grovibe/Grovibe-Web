@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "qa": "node smoke.mjs && npx html-validate \"dist/**/*.html\" && node smoke-entornos.mjs && node a11y.mjs",
+    "qa": "node smoke.mjs && npx html-validate \"dist/**/*.html\" && node smoke-entornos.mjs && node smoke-email.mjs && node a11y.mjs",
     "a11y": "node a11y.mjs",
     "dev": "SITE_ENV=dev node build.mjs && wrangler dev --env dev",
     "live": "node smoke-live.mjs"

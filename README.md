@@ -21,6 +21,8 @@ smoke-entornos.mjs   ← QA de dev, test y staging
 smoke-live.mjs       ← QA en vivo tras publicar
 a11y.mjs             ← accesibilidad (axe) en escritorio y móvil
 wrangler.jsonc       ← un Worker por entorno en Cloudflare
+email/               ← Email Worker de hola@grovibe.io (solo producción)
+smoke-email.mjs      ← QA del Email Worker
 .github/workflows/      qa.yml (pull requests) y deploy.yml (publicación)
 ```
 
@@ -72,6 +74,16 @@ npm run qa                         # todo el QA
 CHROME_PATH=/ruta/a/chrome npm run a11y   # si no tienes el Chromium de Playwright
 npm run dev                        # servidor local de Cloudflare
 ```
+
+## Correo (Cloudflare Email Routing)
+
+| Dirección | Llega a |
+|---|---|
+| `alfredo.duarte@grovibe.io` | `alfredo.duarte.grovibe@gmail.com` (regla de Email Routing) |
+| `alba.garcia@grovibe.io` | `alba.garcia.grovibe@gmail.com` (regla de Email Routing) |
+| `hola@grovibe.io` | Los dos Gmail, a través del Email Worker `grovibe-email` (`email/worker.mjs`) |
+
+Los destinos deben estar **verificados** en Email Routing. El Email Worker se publica con el deploy de producción; la regla `hola@grovibe.io` → *Send to a Worker* → `grovibe-email` se crea una vez en Cloudflare. Responder como `@grovibe.io` necesita configurar el envío aparte (Email Sending o SMTP).
 
 ## Configuración única (Cloudflare y GitHub)
 
