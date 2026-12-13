@@ -1,0 +1,42 @@
+// Cloudflare: un Worker de archivos estáticos por entorno, cada uno en su dominio.
+// Se publica desde GitHub Actions (.github/workflows/deploy.yml), no desde Cloudflare:
+//   dev      → npx wrangler deploy --env dev      → https://dev.grovibe.io      (privado: Cloudflare Access)
+//   test     → npx wrangler deploy --env test     → https://test.grovibe.io     (privado: Cloudflare Access)
+//   staging  → npx wrangler deploy --env staging  → https://staging.grovibe.io  (privado: Cloudflare Access)
+//   main     → npx wrangler deploy                → https://grovibe.io          (público)
+// Ninguno usa *.workers.dev ni URLs de versión: la única puerta pública es grovibe.io.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "grovibe-web",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "grovibe.io", "custom_domain": true }],
+
+  "env": {
+    "dev": {
+      "name": "grovibe-web-dev",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "dev.grovibe.io", "custom_domain": true }]
+    },
+    "test": {
+      "name": "grovibe-web-test",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "test.grovibe.io", "custom_domain": true }]
+    },
+    "staging": {
+      "name": "grovibe-web-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.grovibe.io", "custom_domain": true }]
+    }
+  }
+}
