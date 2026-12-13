@@ -14,14 +14,14 @@ src/                 ← la web (lo que se edita)
   assets/css/base.css  Fuentes, colores de marca y estilos comunes
   assets/fonts/        Onest, Inter y Fraunces (alojadas aquí, sin Google Fonts)
   assets/img/          Imágenes
-build.mjs            ← genera dist/ para producción o vista previa
+build.mjs            ← genera dist/ para dev, test, staging o producción
 site.config.json     ← dominio, paleta y tipografías permitidas
 smoke.mjs            ← QA de producción
 smoke-entornos.mjs   ← QA de dev, test y staging
 smoke-live.mjs       ← QA en vivo tras publicar
 a11y.mjs             ← accesibilidad (axe) en escritorio y móvil
-wrangler.jsonc       ← configuración de Cloudflare
-.github/workflows/qa.yml
+wrangler.jsonc       ← un Worker por entorno en Cloudflare
+.github/workflows/      qa.yml (pull requests) y deploy.yml (publicación)
 ```
 
 ## Entornos y flujo de trabajo (estándar Grovibe)
