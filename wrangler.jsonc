@@ -1,0 +1,15 @@
+// Cloudflare: Worker que solo sirve archivos estáticos (sin código de servidor por ahora).
+// Build en Cloudflare: "npm ci && npm run build" · Deploy: "npx wrangler deploy".
+// Las ramas que no son main se publican como versión de vista previa (npx wrangler versions upload).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "grovibe-web",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "preview_urls": true,
+  "observability": { "enabled": true }
+}

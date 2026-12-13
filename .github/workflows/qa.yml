@@ -1,0 +1,32 @@
+name: QA
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    name: QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Smoke de producción
+        run: node smoke.mjs
+      - name: HTML válido
+        run: npx html-validate "dist/**/*.html"
+      - name: Smoke de vista previa
+        run: node smoke-staging.mjs
+      - name: Accesibilidad (axe)
+        run: |
+          npx playwright install --with-deps chromium
+          node a11y.mjs
