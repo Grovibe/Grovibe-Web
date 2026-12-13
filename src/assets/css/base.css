@@ -1,0 +1,40 @@
+/* Grovibe · estilos base
+   Colores y tipografías según el Manual de marca v1.0.
+   Paleta: Hueso #F4F0E6 · Bosque #0F3D2E · Punto #FF5B2E (único acento) · Lila #8B7CF6 · Ámbar #F2B544
+   Las páginas aún llevan estilos en línea heredados de los wireframes; se irán pasando a clases aquí. */
+
+@font-face { font-family: Onest; src: url("/assets/fonts/onest-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: Onest; src: url("/assets/fonts/onest-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: Onest; src: url("/assets/fonts/onest-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: Inter; src: url("/assets/fonts/inter-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: Inter; src: url("/assets/fonts/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: Inter; src: url("/assets/fonts/inter-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: Fraunces; src: url("/assets/fonts/fraunces-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+
+:root {
+  --hueso: #F4F0E6;
+  --bosque: #0F3D2E;
+  --punto: #FF5B2E;
+  --lila: #8B7CF6;
+  --ambar: #F2B544;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--hueso); color: var(--bosque); }
+img, svg { max-width: 100%; }
+
+a { color: var(--bosque); }
+a:hover { color: var(--bosque); opacity: .75; }
+
+:focus-visible { outline: 3px solid var(--punto); outline-offset: 3px; border-radius: 4px; }
+
+.saltar {
+  position: absolute; left: 16px; top: -64px; z-index: 10;
+  background: var(--bosque); color: var(--hueso); padding: 12px 20px; border-radius: 999px; font-weight: 700;
+}
+.saltar:focus { top: 16px; color: var(--hueso); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
