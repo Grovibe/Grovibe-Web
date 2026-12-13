@@ -1,0 +1,21 @@
+{
+  "name": "grovibe-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "qa": "node smoke.mjs && npx html-validate \"dist/**/*.html\" && node smoke-entornos.mjs && node smoke-email.mjs && node a11y.mjs",
+    "a11y": "node a11y.mjs",
+    "dev": "SITE_ENV=dev node build.mjs && wrangler dev --env dev",
+    "live": "node smoke-live.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "html-validate": "11.29.0",
+    "playwright": "1.66.0",
+    "wrangler": "4.173.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

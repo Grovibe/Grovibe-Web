@@ -1,0 +1,13 @@
+// Email Worker de hola@grovibe.io (GRO-26). Solo existe en producción: el correo no tiene
+// entornos dev/test/staging. Se publica desde deploy.yml al integrar en main (tras la
+// aprobación manual de producción). En Cloudflare → Email Routing, la regla
+// hola@grovibe.io → "Send to a Worker" → grovibe-email lo conecta (configuración única).
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "grovibe-email",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

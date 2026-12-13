@@ -1,0 +1,60 @@
+# Publicación por entornos (estándar Grovibe):
+#   push a dev     → dev.grovibe.io      (privado)
+#   push a test    → test.grovibe.io     (privado)   + QA en vivo
+#   push a staging → staging.grovibe.io  (privado)   + QA en vivo
+#   push a main    → grovibe.io          (público)   solo tras APROBACIÓN MANUAL del entorno "production"
+# Cada push llega por una pull request aprobada y con QA en verde (reglas de ramas).
+name: Deploy
+on:
+  push:
+    branches: [dev, test, staging, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    name: Deploy ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
+      url: ${{ github.ref_name == 'main' && 'https://grovibe.io' || format('https://{0}.grovibe.io', github.ref_name) }}
+    env:
+      SITE_ENV: ${{ github.ref_name == 'main' && 'production' || github.ref_name }}
+      WRANGLER_ENV: ${{ github.ref_name != 'main' && format('--env={0}', github.ref_name) || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: QA antes de publicar
+        run: |
+          node smoke.mjs
+          npx html-validate "dist/**/*.html"
+          node smoke-entornos.mjs
+          node smoke-email.mjs
+      - name: Build ${{ env.SITE_ENV }}
+        env:
+          CF_ANALYTICS_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+        run: node build.mjs
+      - name: Publicar en Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy $WRANGLER_ENV
+      - name: Publicar Email Worker (hola@grovibe.io, solo producción)
+        if: github.ref_name == 'main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --config email/wrangler.jsonc
+      - name: QA en vivo
+        env:
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: node smoke-live.mjs "$SITE_ENV"
